@@ -21,7 +21,7 @@ git clone <this-repo-url> foreman
 cd foreman
 ./install.sh
 ```
-*(This registers the skill for Claude Code under `~/.claude/skills/foreman`. Codex CLI and Cursor use the paste-in templates below. Run `./install.sh --copy` for a standalone installation.)*
+*(This registers the skill for Claude Code under `~/.claude/skills/foreman`. Other agents use the paste-in templates below. Run `./install.sh --copy` for a standalone installation.)*
 
 ### 2. Configure your Worker Model
 
@@ -48,7 +48,8 @@ Foreman ships with ready-to-paste integration templates. Just copy the contents 
 |---|---|---|
 | **Claude Code** | `CLAUDE.md` in project root | `templates/CLAUDE.md` |
 | **Codex CLI** | `AGENTS.md` in project root | `templates/AGENTS.md` |
-| **Cursor** | `.cursorrules` in project root | `templates/cursorrules` |
+| **Cursor** (current) | `.cursor/rules/foreman.mdc` | `templates/foreman.mdc` |
+| **Cursor** (legacy) | `.cursorrules` in project root | `templates/cursorrules` |
 | **GitHub Copilot** | `.github/copilot-instructions.md` | `templates/copilot-instructions.md` |
 | **Gemini CLI** | `GEMINI.md` in project root | `templates/GEMINI.md` |
 
