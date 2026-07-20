@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect the cheapest available model backend for foreman worker tasks.
+"""Detect the preferred local-first model backend for foreman worker tasks.
 
 Priority:
   1. Local servers (no data leaves the machine):
@@ -7,7 +7,7 @@ Priority:
        LM Studio      → http://localhost:1234
        llama.cpp / mlx_lm → http://localhost:8080
 
-  2. Remote cheap APIs (checked only if no local server is found; requires env var):
+  2. Low-cost remote APIs (checked only if no local server is found; requires env var):
        GROQ_API_KEY      → api.groq.com           llama-3.1-8b-instant
        TOGETHER_API_KEY  → api.together.xyz        meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo
        GEMINI_API_KEY    → generativelanguage...   gemini-2.0-flash
@@ -234,7 +234,7 @@ def _cmd_detect(require_local: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Detect cheapest available model backend for foreman.",
+        description="Detect preferred local-first model backend for foreman.",
     )
     ap.add_argument("--list", action="store_true", help="Show all backends (human-readable)")
     ap.add_argument(

@@ -89,7 +89,7 @@ def is_non_chat_model(name: str) -> bool:
 
 
 def _model_sort_key(name: str) -> tuple:
-    """Prefer instruct/chat tags, then smaller parameter counts (cheaper)."""
+    """Prefer instruct/chat tags, then smaller parameter counts (more economical)."""
     instruct_penalty = 0 if _INSTRUCT_RE.search(name) else 1
     match = _SIZE_RE.search(name)
     size = float(match.group(1)) if match else 50.0  # unknown mid-tier

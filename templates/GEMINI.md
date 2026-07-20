@@ -4,10 +4,10 @@ Paste this snippet into your project's `GEMINI.md` to enable foreman.
 
 ---
 
-## foreman — cheap model worker
+## foreman — economical worker model
 
 Use the `foreman` CLI to offload implementation-heavy tasks (writing a file,
-applying a patch, implementing a known spec) to a cheap or local model.
+applying a patch, implementing a known spec) to a local or economical model.
 You write the spec and review the output; foreman handles model routing and
 validation.
 

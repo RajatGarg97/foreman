@@ -2,8 +2,8 @@
 
 This file defines the exact steps the primary (frontier) agent follows after
 the worker model generates output. Follow every step in order. Do not skip steps
-because the code "looks right". The worker model is cheap — it hallucinates
-confidently.
+because the code "looks right". The worker model is smaller and less reliable —
+it hallucinates confidently.
 
 ---
 

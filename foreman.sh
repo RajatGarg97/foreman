@@ -57,7 +57,7 @@ case "$COMMAND" in
         ;;
     help|--help|-h)
         cat <<EOF
-foreman — route implementation tasks to a cheap/local model
+foreman — route implementation tasks to a local or economical model
 
 Usage:
   foreman worker  --task SPEC --out FILE [options]   Run the worker

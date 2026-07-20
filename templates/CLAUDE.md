@@ -4,11 +4,11 @@ Paste this snippet into your project's `CLAUDE.md` to enable the foreman skill.
 
 ---
 
-## foreman — cheap model worker
+## foreman — economical worker model
 
 foreman offloads implementation-heavy tasks (writing a file, applying a patch,
-fixing a specific bug) to a cheap or local model. You write the spec; foreman
-routes it to the cheapest available backend and validates the output.
+fixing a specific bug) to a local or economical model. You write the spec; foreman
+routes it to the preferred available backend (local first) and validates the output.
 
 **Use foreman when:**
 - Writing or rewriting a source file from a clear spec

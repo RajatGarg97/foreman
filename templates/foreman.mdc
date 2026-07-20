@@ -1,13 +1,13 @@
 ---
-description: Offload implementation-heavy coding to foreman (cheap/local worker model)
+description: Offload implementation-heavy coding to foreman (local or economical worker model)
 alwaysApply: true
 ---
 
-# foreman — cheap model implementation worker
+# foreman — economical worker model
 
 Use the `foreman` CLI to offload implementation-heavy tasks (writing a complete
-file from a spec, applying a known patch, fixing a scoped bug) to a cheap or
-local model. You write the spec and review the result; foreman handles model
+file from a spec, applying a known patch, fixing a scoped bug) to a local or
+economical model. You write the spec and review the result; foreman handles model
 selection and syntax validation.
 
 ## Trigger conditions
