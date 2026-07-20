@@ -554,10 +554,11 @@ def run_worker(args: argparse.Namespace) -> int:
             return _finish(False, exit_code=2)
         try:
             spec = read_text_utf8(task_path)
-        except UnicodeDecodeError as exc:
-            print(f"[foreman] Spec file is not valid UTF-8: {task_path} ({exc})", file=sys.stderr)
-            result_data["error"] = f"Spec file is not valid UTF-8: {task_path}"
+        except (UnicodeDecodeError, OSError) as exc:
+            print(f"[foreman] Cannot read spec file {task_path}: {exc}", file=sys.stderr)
+            result_data["error"] = f"Cannot read spec file: {task_path}"
             return _finish(False, exit_code=2)
+
 
     # --- Read context files ---
     context_snippets: list[str] = []
@@ -572,12 +573,12 @@ def run_worker(args: argparse.Namespace) -> int:
             return _finish(False, exit_code=2)
         try:
             content = read_text_utf8(p)
-        except UnicodeDecodeError as exc:
+        except (UnicodeDecodeError, OSError) as exc:
             print(
-                f"[foreman] Context file is not valid UTF-8 (binary?): {p} ({exc})",
+                f"[foreman] Cannot read context file {p}: {exc}",
                 file=sys.stderr,
             )
-            result_data["error"] = f"Context file is not valid UTF-8: {p}"
+            result_data["error"] = f"Cannot read context file: {p}"
             return _finish(False, exit_code=2)
         total_context_bytes += len(content.encode("utf-8"))
         context_snippets.append(_format_context_snippet(p.name, content))
