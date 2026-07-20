@@ -222,7 +222,7 @@ Always include in your final response:
 
 ---
 
-## Agent integration (Claude Code / Codex CLI / Cursor / Copilot)
+## Agent integration (Claude Code / Codex CLI / Cursor / Copilot / Gemini)
 
 Foreman ships with ready-to-paste snippets in the `templates/` directory:
 
@@ -232,6 +232,7 @@ Foreman ships with ready-to-paste snippets in the `templates/` directory:
 | Codex CLI | `AGENTS.md` in project root | `templates/AGENTS.md` |
 | Cursor | `.cursorrules` in project root | `templates/cursorrules` |
 | GitHub Copilot | `.github/copilot-instructions.md` | `templates/copilot-instructions.md` |
+| Gemini CLI | `GEMINI.md` in project root | `templates/GEMINI.md` |
 
 After adding the snippet, the agent will automatically route eligible implementation
 tasks through foreman based on the trigger conditions in the template.
