@@ -2,7 +2,7 @@
 
 **Save your frontier tokens for thinking. A cheap or local model writes every line of code — and tight specs make small models write it well.**
 
-`foreman` is an Agent Skill designed to plug into **Claude Code**, **Codex CLI**, and **Cursor**. It is built on a simple division of labor:
+`foreman` is an Agent Skill designed to plug into **Claude Code**, **Codex CLI**, **Cursor**, and **GitHub Copilot**. It is built on a simple division of labor:
 1. **The Frontier Agent (Claude/GPT/Gemini)** acts as the architect. It writes plans, tests, and highly specific per-file specs. It *never* writes the application source code directly.
 2. **The Worker Model (Local or Cheap Remote)** types out the actual code based on those tight specs.
 
@@ -49,6 +49,7 @@ Foreman ships with ready-to-paste integration templates. Just copy the contents 
 | **Claude Code** | `CLAUDE.md` in project root | `templates/CLAUDE.md` |
 | **Codex CLI** | `AGENTS.md` in project root | `templates/AGENTS.md` |
 | **Cursor** | `.cursorrules` in project root | `templates/cursorrules` |
+| **GitHub Copilot** | `.github/copilot-instructions.md` | `templates/copilot-instructions.md` |
 
 Once added, just tell your agent: *"Use foreman to build a CLI todo app."*
 
