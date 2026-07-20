@@ -1,4 +1,7 @@
-# foreman — Cursor integration
+# foreman — Cursor integration (legacy)
+
+> Prefer the modern rule at `templates/foreman.mdc` → `.cursor/rules/foreman.mdc`.
+> This file is kept for projects still using a root `.cursorrules`.
 
 Paste this snippet into your project's `.cursorrules` file.
 

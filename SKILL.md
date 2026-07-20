@@ -230,7 +230,8 @@ Foreman ships with ready-to-paste snippets in the `templates/` directory:
 |---|---|---|
 | Claude Code | `CLAUDE.md` in project root | `templates/CLAUDE.md` |
 | Codex CLI | `AGENTS.md` in project root | `templates/AGENTS.md` |
-| Cursor | `.cursorrules` in project root | `templates/cursorrules` |
+| Cursor (current) | `.cursor/rules/foreman.mdc` | `templates/foreman.mdc` |
+| Cursor (legacy) | `.cursorrules` in project root | `templates/cursorrules` |
 | GitHub Copilot | `.github/copilot-instructions.md` | `templates/copilot-instructions.md` |
 | Gemini CLI | `GEMINI.md` in project root | `templates/GEMINI.md` |
 
