@@ -7,11 +7,11 @@ Paste this snippet into your project's `.cursorrules` file.
 
 ---
 
-## foreman — cheap model implementation worker
+## foreman — economical worker model
 
 Use the `foreman` CLI tool to offload implementation-heavy tasks (writing a
 complete file from a spec, applying a known patch, fixing a scoped bug) to a
-cheap local model. You write the spec and review the result; foreman handles
+local or economical model. You write the spec and review the result; foreman handles
 model selection and syntax validation.
 
 ### Trigger conditions

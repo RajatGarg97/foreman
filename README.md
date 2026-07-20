@@ -1,10 +1,10 @@
 # foreman
 
-**Save your frontier tokens for thinking. A cheap or local model writes every line of code — and tight specs make small models write it well.**
+**Save your frontier tokens for thinking. A local or economical model writes every line of code — and tight specs make small models write it well.**
 
 `foreman` is an Agent Skill designed to plug into **Claude Code**, **Codex CLI**, **Cursor**, **GitHub Copilot**, and **Gemini CLI**. It is built on a simple division of labor:
 1. **The Frontier Agent (Claude/GPT/Gemini)** acts as the architect. It writes plans, tests, and highly specific per-file specs. It *never* writes the application source code directly.
-2. **The Worker Model (Local or Cheap Remote)** types out the actual code based on those tight specs.
+2. **The Worker Model (Local or Low-Cost Remote)** types out the actual code based on those tight specs.
 
 By enforcing this contract, you save expensive API tokens on repetitive code generation, and you force small models to generate high-quality code because they are never given vague prompts.
 
@@ -27,7 +27,7 @@ cd foreman
 
 `foreman` is zero-config if you run a local model server. It automatically detects and connects to **Ollama** (port 11434), **LM Studio** (1234), **llama.cpp**, and **mlx_lm** (8080).
 
-If you don't have local hardware, you can fall back to lightning-fast, cheap remote providers:
+If you don't have local hardware, you can fall back to fast, low-cost remote providers:
 
 ```bash
 # See all available backends (local and remote)
@@ -62,12 +62,12 @@ Once added, just tell your agent: *"Use foreman to build a CLI todo app."*
 ```text
 you ──"build X"──▶ frontier agent (Claude / Gemini / GPT)
                      │  1. writes architecture and per-file specs
-                     │  2. invokes foreman ──▶ local / cheap model
+                     │  2. invokes foreman ──▶ local or economical model
                      │                         (writes the file)
                      │  3. reviews the code, runs tests
                      │  4. on failure: improves the SPEC and re-delegates
                      ▼
-                 working, reviewed code — written cheaply or for free
+                 working, reviewed code — written locally or via a low-cost remote
 ```
 
 The worker script (`foreman worker`) validates the generated code (Python: `py_compile`; JS: `node --check`; TS: `tsc --noEmit`; Bash: `bash -n`) and handles automatic retries if the local model messes up, before passing control back to the frontier agent for final review.

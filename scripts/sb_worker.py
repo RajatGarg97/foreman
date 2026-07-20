@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send a one-file implementation spec to a cheap/local model and write the output.
+"""Send a one-file implementation spec to a local or economical model and write the output.
 
 foreman worker -- the execution engine.
 
@@ -586,7 +586,7 @@ def run_worker(args: argparse.Namespace) -> int:
     if total_context_bytes > CONTEXT_SIZE_WARN_BYTES:
         print(
             f"[foreman] WARNING: total context size is "
-            f"{total_context_bytes // 1024}KB — cheap models may truncate or fail.",
+            f"{total_context_bytes // 1024}KB — smaller models may truncate or fail.",
             file=sys.stderr,
         )
 
@@ -726,7 +726,7 @@ def run_worker(args: argparse.Namespace) -> int:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="foreman worker",
-        description="Send a one-file spec to a cheap/local model and write the output.",
+        description="Send a one-file spec to a local or economical model and write the output.",
     )
     ap.add_argument(
         "--task", required=True, metavar="FILE",

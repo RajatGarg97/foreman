@@ -2,7 +2,7 @@
 name: foreman
 description: >
   Offload implementation-heavy tasks (writing code, applying changes, debugging,
-  refactoring) to a cheap or local model while the primary agent generates a tight
+  refactoring) to a local or economical model while the primary agent generates a tight
   spec and reviews the output. Use when the work is execution-focused: writing a
   function, applying a patch, implementing a known spec, fixing a specific bug.
   Do NOT use for architecture decisions, exploratory reasoning, or system design —
@@ -12,7 +12,7 @@ description: >
 # foreman
 
 The primary agent (you) owns requirements, spec generation, and review.
-A cheap or local worker model writes the actual source code.
+A local or economical worker model writes the actual source code.
 
 ---
 
@@ -144,7 +144,7 @@ SPEC
 }
 ```
 
-The worker auto-detects the cheapest available backend (local first, remote fallback)
+The worker auto-detects the preferred available backend (local first, remote fallback)
 and prints a one-line notice to stderr: `[foreman] Using ollama / llama3:8b (local)`.
 
 If no backend is found, the worker exits 2 with setup instructions.
