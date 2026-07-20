@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# install.sh — install foreman to ~/.local/bin
+#
+# Modes:
+#   link (default): symlink foreman.sh to ~/.local/bin/foreman
+#   copy:           copy the entire skill directory to ~/.local/share/foreman
+#                   and link the wrapper from there
+#
+# Usage:
+#   ./install.sh           # link mode
+#   ./install.sh --copy    # copy mode
+#   ./install.sh --uninstall
+
+set -euo pipefail
+
+SKILL_DIR="$(cd -P "$(dirname "$0")" && pwd)"
+BIN_DIR="${HOME}/.local/bin"
+SHARE_DIR="${HOME}/.local/share/foreman"
+BIN_LINK="$BIN_DIR/foreman"
+
+# Claude Code skill discovery directory (user-level)
+CLAUDE_SKILL_DIR="${HOME}/.claude/skills/foreman"
+
+mode="link"
+if [[ "${1:-}" == "--copy" ]]; then
+    mode="copy"
+elif [[ "${1:-}" == "--uninstall" ]]; then
+    mode="uninstall"
+fi
+
+mkdir -p "$BIN_DIR"
+
+# ---------------------------------------------------------------------------
+# Uninstall
+# ---------------------------------------------------------------------------
+if [[ "$mode" == "uninstall" ]]; then
+    if [ -e "$BIN_LINK" ] || [ -L "$BIN_LINK" ]; then
+        rm -f "$BIN_LINK"
+        echo "Removed $BIN_LINK"
+    else
+        echo "Nothing to remove at $BIN_LINK"
+    fi
+    if [ -d "$SHARE_DIR" ]; then
+        rm -rf "$SHARE_DIR"
+        echo "Removed $SHARE_DIR"
+    fi
+    # Remove Claude Code skill entry
+    if [ -e "$CLAUDE_SKILL_DIR" ] || [ -L "$CLAUDE_SKILL_DIR" ]; then
+        rm -rf "$CLAUDE_SKILL_DIR"
+        echo "Removed Claude Code skill: $CLAUDE_SKILL_DIR"
+    fi
+    echo "foreman uninstalled."
+    exit 0
+fi
+
+# ---------------------------------------------------------------------------
+# Link mode (default): symlink the wrapper in-place
+# ---------------------------------------------------------------------------
+if [[ "$mode" == "link" ]]; then
+    if [ -L "$BIN_LINK" ] || [ -e "$BIN_LINK" ]; then
+        rm -f "$BIN_LINK"
+    fi
+    ln -s "$SKILL_DIR/foreman.sh" "$BIN_LINK"
+    chmod +x "$SKILL_DIR/foreman.sh"
+    echo "Linked: $BIN_LINK → $SKILL_DIR/foreman.sh"
+fi
+
+# ---------------------------------------------------------------------------
+# Copy mode: copy entire skill directory to ~/.local/share/foreman
+# ---------------------------------------------------------------------------
+if [[ "$mode" == "copy" ]]; then
+    if [ -d "$SHARE_DIR" ]; then
+        rm -rf "$SHARE_DIR"
+    fi
+    cp -r "$SKILL_DIR" "$SHARE_DIR"
+    chmod +x "$SHARE_DIR/foreman.sh"
+
+    if [ -L "$BIN_LINK" ] || [ -e "$BIN_LINK" ]; then
+        rm -f "$BIN_LINK"
+    fi
+    ln -s "$SHARE_DIR/foreman.sh" "$BIN_LINK"
+    echo "Installed to $SHARE_DIR"
+    echo "Linked: $BIN_LINK → $SHARE_DIR/foreman.sh"
+fi
+
+# ---------------------------------------------------------------------------
+# Claude Code skill discovery (always, both modes)
+# ---------------------------------------------------------------------------
+_install_claude_skill() {
+    local source_dir="$1"
+    mkdir -p "$CLAUDE_SKILL_DIR"
+    # Symlink SKILL.md and references/ so Claude Code can discover the skill.
+    ln -sf "$source_dir/SKILL.md"   "$CLAUDE_SKILL_DIR/SKILL.md"
+    ln -sf "$source_dir/references" "$CLAUDE_SKILL_DIR/references"
+    ln -sf "$source_dir/scripts"    "$CLAUDE_SKILL_DIR/scripts"
+    echo "Claude Code skill registered: $CLAUDE_SKILL_DIR"
+}
+
+if [[ "$mode" == "link" ]]; then
+    _install_claude_skill "$SKILL_DIR"
+elif [[ "$mode" == "copy" ]]; then
+    _install_claude_skill "$SHARE_DIR"
+fi
+
+# ---------------------------------------------------------------------------
+# PATH reminder
+# ---------------------------------------------------------------------------
+if ! echo "$PATH" | tr ':' '\n' | grep -qx "$BIN_DIR"; then
+    echo ""
+    echo "NOTE: $BIN_DIR is not on your PATH."
+    echo "Add this to your shell profile (~/.zshrc, ~/.bashrc, etc.):"
+    echo '  export PATH="$HOME/.local/bin:$PATH"'
+    echo "Then restart your shell or run: source ~/.zshrc"
+fi
+
+# ---------------------------------------------------------------------------
+# Suggest adding .gitignore entry for tasks/
+# ---------------------------------------------------------------------------
+echo ""
+echo "TIP: Add this to your project's .gitignore to keep spec files out of git:"
+echo "  tasks/*.md"
+echo ""
+echo "TIP: Paste a snippet from templates/CLAUDE.md (Claude Code) or"
+echo "     templates/AGENTS.md (Codex CLI) into your project's agent config."
+echo ""
+echo "foreman installed. Run: foreman setup --list"
