@@ -39,7 +39,7 @@ fi
 COMMAND="${1:-help}"
 shift || true
 
-FOREMAN_VERSION="0.1.0"
+FOREMAN_VERSION="1.1.0"
 
 case "$COMMAND" in
     worker)
@@ -55,6 +55,9 @@ case "$COMMAND" in
         echo "foreman $FOREMAN_VERSION"
         exit 0
         ;;
+    stats)
+        exec "$PYTHON" "$SCRIPTS_DIR/stats.py" "$@"
+        ;;
     help|--help|-h)
         cat <<EOF
 foreman — route implementation tasks to a local or economical model
@@ -63,6 +66,7 @@ Usage:
   foreman worker  --task SPEC --out FILE [options]   Run the worker
   foreman setup   [options]                          Configure backends
   foreman detect  [--list]                           Show detected backend
+  foreman stats   [options]                          Show usage statistics
 
 Worker options:
   --task FILE         Implementation spec (Markdown)
@@ -85,6 +89,10 @@ Setup options:
   --set-api-key PROVIDER KEY   Store API key in config (file mode 0600)
   --unset-api-key PROVIDER     Remove a stored API key
   --show-config                Print current saved config (keys redacted)
+
+Stats options:
+  --since DAYS                 Limit report to the last N days
+  --json                       Output raw JSON array of log entries
 
 Exit codes (worker):
   0  Success — validated output written

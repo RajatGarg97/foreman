@@ -37,7 +37,7 @@ _SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-from constants import REMOTE_ENV_VAR  # noqa: E402
+from constants import REMOTE_ENV_VAR, USAGE_LOG_PATH, MODEL_PRICING  # noqa: E402
 from backend_util import load_config, read_text_utf8  # noqa: E402
 import detect_worker  # noqa: E402
 
@@ -278,8 +278,13 @@ def call_model(
     messages: list[dict],
     stream: bool = False,
     timeout: int = DEFAULT_HTTP_TIMEOUT,
-) -> str:
-    """Send messages to the backend; return the full text response."""
+) -> tuple[str, dict]:
+    """Send messages to the backend; return (full_text, usage_dict).
+
+    The usage dict contains ``prompt_tokens``, ``completion_tokens``, and
+    ``total_tokens`` when the provider returns them.  Falls back to an empty
+    dict when not available (e.g. some streaming responses).
+    """
     url = _chat_url(backend)
     headers = _auth_header(backend)
     body: dict = {
@@ -292,12 +297,16 @@ def call_model(
     if not stream:
         resp = _post_json(url, body, headers, timeout=timeout)
         try:
-            return resp["choices"][0]["message"]["content"]
+            text = resp["choices"][0]["message"]["content"]
+            usage = resp.get("usage") or {}
+            return text, usage
         except (KeyError, IndexError) as exc:
             raise WorkerError(f"Unexpected response structure: {exc}")
 
-    # --- Streaming ---
+    # --- Streaming: request usage in final chunk when provider supports it ---
+    body["stream_options"] = {"include_usage": True}
     collected: list[str] = []
+    last_chunk: dict = {}
     try:
         for line in _stream_lines(url, body, headers, timeout=timeout):
             if not line or not line.startswith("data: "):
@@ -307,6 +316,7 @@ def call_model(
                 break
             try:
                 chunk = json.loads(payload)
+                last_chunk = chunk
                 delta = chunk["choices"][0].get("delta", {})
                 text = delta.get("content", "")
                 if text:
@@ -319,10 +329,46 @@ def call_model(
         partial = "".join(collected)
         raise StreamInterrupted(partial)
 
-    if stream:
-        # Streaming tokens go to stderr so stdout stays clean for --json-output.
-        print(file=sys.stderr)  # newline after streamed output
-    return "".join(collected)
+    # Streaming tokens go to stderr so stdout stays clean for --json-output.
+    print(file=sys.stderr)  # newline after streamed output
+    usage = last_chunk.get("usage") or {}
+    return "".join(collected), usage
+
+
+# ---------------------------------------------------------------------------
+# Cost estimation and usage logging
+# ---------------------------------------------------------------------------
+
+def estimate_cost(backend: dict, usage: dict) -> float:
+    """Return estimated USD cost for this call based on the pricing table.
+
+    Always returns 0.0 for local backends.  Returns 0.0 (not None) for
+    unknown providers so callers never need to handle None.
+    """
+    if backend.get("is_local"):
+        return 0.0
+    provider = backend.get("name", "")
+    model = backend.get("model", "")
+    rates = (
+        MODEL_PRICING.get((provider, model))
+        or MODEL_PRICING.get((provider, None))
+    )
+    if rates is None:
+        return 0.0  # Unknown provider — cannot estimate
+    input_rate, output_rate = rates
+    prompt = usage.get("prompt_tokens") or 0
+    completion = usage.get("completion_tokens") or 0
+    return (prompt / 1_000_000) * input_rate + (completion / 1_000_000) * output_rate
+
+
+def append_usage_log(entry: dict) -> None:
+    """Append *entry* as a JSON line to USAGE_LOG_PATH.  Never raises."""
+    try:
+        USAGE_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(USAGE_LOG_PATH, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry) + "\n")
+    except Exception:  # noqa: BLE001
+        pass  # Logging is best-effort; never break the worker.
 
 
 # ---------------------------------------------------------------------------
@@ -623,6 +669,8 @@ def run_worker(args: argparse.Namespace) -> int:
     messages = _build_messages(spec, context_snippets)
     last_error: str = ""
     retry_log: list[str] = []
+    # Accumulate token counts across all attempts (retries included).
+    total_usage: dict = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
     for attempt in range(MAX_RETRIES + 1):
         if attempt > 0 and last_error:
@@ -647,7 +695,10 @@ def run_worker(args: argparse.Namespace) -> int:
             )
 
         try:
-            response = call_model(backend, messages, stream=args.stream, timeout=http_timeout)
+            response, usage = call_model(backend, messages, stream=args.stream, timeout=http_timeout)
+            # Accumulate token counts (provider may return None for streaming).
+            for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                total_usage[k] = total_usage.get(k, 0) + (usage.get(k) or 0)
         except StreamInterrupted as exc:
             partial_path = out_path.with_suffix(out_path.suffix + ".partial")
             partial_path.write_text(exc.partial)
@@ -705,13 +756,51 @@ def run_worker(args: argparse.Namespace) -> int:
             result_data["error"] = str(exc)
             return _finish(False, exit_code=2)
 
+        # --- Option A: per-call cost line on stderr ---
+        prompt_tok = total_usage.get("prompt_tokens") or 0
+        compl_tok  = total_usage.get("completion_tokens") or 0
+        total_tok  = prompt_tok + compl_tok
+        cost_usd   = estimate_cost(backend, total_usage)
+        if total_tok:
+            cost_str = f"${cost_usd:.5f}" if cost_usd else "$0.000"
+            print(
+                f"[foreman] {total_tok:,} tokens"
+                f" ({prompt_tok:,} in + {compl_tok:,} out)"
+                f" | est. cost: {cost_str}",
+                file=sys.stderr,
+            )
+        else:
+            print("[foreman] Token count unavailable for this backend.", file=sys.stderr)
+
         print(f"[foreman] Written: {out_path}", file=sys.stderr)
         if attempt > 0:
             print(f"[foreman] Succeeded on attempt {attempt + 1}", file=sys.stderr)
+
         result_data["file"] = str(out_path)
         result_data["attempts"] = attempt + 1
         result_data["retries"] = retry_log
         result_data["validation"] = lang or "none"
+        result_data["usage"] = {
+            "prompt_tokens":     prompt_tok,
+            "completion_tokens": compl_tok,
+            "total_tokens":      total_tok,
+            "cost_usd":          round(cost_usd, 7),
+        }
+
+        # --- Option C: append to usage log ---
+        import datetime
+        append_usage_log({
+            "ts":                datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "provider":          backend.get("name", "unknown"),
+            "model":             backend.get("model", "unknown"),
+            "is_local":          backend.get("is_local", False),
+            "prompt_tokens":     prompt_tok,
+            "completion_tokens": compl_tok,
+            "cost_usd":          round(cost_usd, 7),
+            "file":              str(out_path),
+            "success":           True,
+        })
+
         return _finish(True)
 
     # Should not be reached, but be safe.
