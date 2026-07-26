@@ -285,7 +285,7 @@ class TestRunWorkerRetry(unittest.TestCase):
             args = self._make_args(tmpdir)
             good_response = "```python\ndef hello(): return 1\n```"
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=good_response):
+                 patch.object(sw, "call_model", return_value=(good_response, {})):
                 code = sw.run_worker(args)
             self.assertEqual(code, 0)
 
@@ -294,7 +294,7 @@ class TestRunWorkerRetry(unittest.TestCase):
             args = self._make_args(tmpdir)
             bad_response = "I cannot write that code."
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=bad_response):
+                 patch.object(sw, "call_model", return_value=(bad_response, {})):
                 code = sw.run_worker(args)
             self.assertEqual(code, 1)
 
@@ -303,7 +303,7 @@ class TestRunWorkerRetry(unittest.TestCase):
             args = self._make_args(tmpdir, expect="def parse_args")
             bad_response = "```python\ndef something_else(): pass\n```"
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=bad_response):
+                 patch.object(sw, "call_model", return_value=(bad_response, {})):
                 code = sw.run_worker(args)
             self.assertEqual(code, 5)
 
@@ -312,7 +312,7 @@ class TestRunWorkerRetry(unittest.TestCase):
             args = self._make_args(tmpdir, expect="def parse_args")
             bad_response = "```python\ndef something_else(): pass\n```"
             good_response = "```python\ndef parse_args(argv): pass\n```"
-            responses = iter([bad_response, good_response])
+            responses = iter([(bad_response, {}), (good_response, {})])
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
                  patch.object(sw, "call_model", side_effect=lambda *a, **kw: next(responses)):
                 code = sw.run_worker(args)
@@ -342,6 +342,7 @@ class TestRunWorkerRetry(unittest.TestCase):
             good = "```python\ndef target(): pass\n```"
             captured_messages: list[list] = []
             responses = iter([bad, good])
+            responses = iter([(bad, {}), (good, {})])
 
             def capture_call(backend, messages, stream=False, timeout=120):
                 captured_messages.append(list(messages))
@@ -430,7 +431,7 @@ class TestFormatContextSnippet(unittest.TestCase):
 
             def capture_call(backend, messages, stream=False, timeout=120):
                 captured_messages.append(list(messages))
-                return good_response
+                return good_response, {}
 
             backend = {
                 "name": "test", "endpoint": "http://localhost:11434",
@@ -579,7 +580,7 @@ class TestStdinSpec(unittest.TestCase):
 
             fake_stdin = io.StringIO("# Task: hello world")
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=good_response), \
+                 patch.object(sw, "call_model", return_value=(good_response, {})), \
                  patch.object(sw.sys, "stdin", fake_stdin):
                 exit_code = sw.run_worker(args)
             self.assertEqual(exit_code, 0)
@@ -596,7 +597,7 @@ class TestStdinSpec(unittest.TestCase):
 
             def cap(backend, messages, **kw):
                 captured.append(messages)
-                return good_response
+                return good_response, {}
 
             fake_stdin = io.StringIO(spec_content)
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
@@ -630,7 +631,7 @@ class TestJsonOutput(unittest.TestCase):
             stdout_capture = io.StringIO()
 
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=good_response), \
+                 patch.object(sw, "call_model", return_value=(good_response, {})), \
                  patch("sys.stdout", stdout_capture):
                 exit_code = sw.run_worker(args)
 
@@ -658,7 +659,7 @@ class TestJsonOutput(unittest.TestCase):
             stdout_capture = io.StringIO()
 
             with patch.object(sw, "detect_backend", return_value=self._fake_backend()), \
-                 patch.object(sw, "call_model", return_value=bad_response), \
+                 patch.object(sw, "call_model", return_value=(bad_response, {})), \
                  patch("sys.stdout", stdout_capture):
                 exit_code = sw.run_worker(args)
 
@@ -695,7 +696,7 @@ class TestContextSizeWarning(unittest.TestCase):
             import io
             stderr_cap = io.StringIO()
             with patch.object(sw, "detect_backend", return_value=fake_backend()), \
-                 patch.object(sw, "call_model", return_value=good_response), \
+                 patch.object(sw, "call_model", return_value=(good_response, {})), \
                  patch("sys.stderr", stderr_cap):
                 sw.run_worker(args)
 
@@ -729,7 +730,7 @@ class TestRootFlag(unittest.TestCase):
                 }
 
             with patch.object(sw, "detect_backend", return_value=fake_backend()), \
-                 patch.object(sw, "call_model", return_value=good_response):
+                 patch.object(sw, "call_model", return_value=(good_response, {})):
                 exit_code = sw.run_worker(args)
 
             self.assertEqual(exit_code, 0)
@@ -753,6 +754,111 @@ class TestUtf8Reads(unittest.TestCase):
             ])
             exit_code = sw.run_worker(args)
             self.assertEqual(exit_code, 2)
+
+
+# ---------------------------------------------------------------------------
+# TestCostTracking — estimate_cost, append_usage_log, json-output usage field
+# ---------------------------------------------------------------------------
+
+class TestCostTracking(unittest.TestCase):
+
+    def _fake_local_backend(self):
+        return {
+            "name": "ollama", "endpoint": "http://localhost:11434",
+            "model": "llama3:8b", "api_type": "openai", "is_local": True,
+        }
+
+    def _fake_remote_backend(self):
+        return {
+            "name": "groq", "endpoint": "https://api.groq.com/openai/v1",
+            "model": "llama-3.1-8b-instant", "api_type": "openai", "is_local": False,
+        }
+
+    # --- estimate_cost ---
+
+    def test_estimate_cost_local_is_always_zero(self):
+        usage = {"prompt_tokens": 1000, "completion_tokens": 500}
+        cost = sw.estimate_cost(self._fake_local_backend(), usage)
+        self.assertEqual(cost, 0.0)
+
+    def test_estimate_cost_groq_known_model(self):
+        # groq / llama-3.1-8b-instant: $0.05/1M in, $0.08/1M out
+        usage = {"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000}
+        cost = sw.estimate_cost(self._fake_remote_backend(), usage)
+        self.assertAlmostEqual(cost, 0.13, places=5)
+
+    def test_estimate_cost_unknown_model_returns_zero(self):
+        backend = {
+            "name": "unknown_provider", "model": "some-model",
+            "is_local": False, "endpoint": "http://example.com",
+        }
+        cost = sw.estimate_cost(backend, {"prompt_tokens": 1000, "completion_tokens": 500})
+        self.assertEqual(cost, 0.0)
+
+    def test_estimate_cost_zero_tokens_is_zero(self):
+        cost = sw.estimate_cost(self._fake_remote_backend(), {})
+        self.assertEqual(cost, 0.0)
+
+    # --- append_usage_log ---
+
+    def test_append_usage_log_writes_valid_jsonl(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_path = pathlib.Path(tmpdir) / "usage.jsonl"
+            entry = {"ts": "2026-07-26T10:00:00Z", "provider": "groq",
+                     "model": "llama-3.1-8b-instant", "cost_usd": 0.0001}
+            # Temporarily redirect USAGE_LOG_PATH
+            import scripts.sb_worker as sw2
+            orig = sw2.USAGE_LOG_PATH
+            sw2.USAGE_LOG_PATH = log_path
+            try:
+                sw2.append_usage_log(entry)
+            finally:
+                sw2.USAGE_LOG_PATH = orig
+            self.assertTrue(log_path.exists())
+            lines = log_path.read_text().strip().splitlines()
+            self.assertEqual(len(lines), 1)
+            parsed = json.loads(lines[0])
+            self.assertEqual(parsed["provider"], "groq")
+
+    def test_append_usage_log_never_raises_on_bad_path(self):
+        import scripts.sb_worker as sw2
+        orig = sw2.USAGE_LOG_PATH
+        # Point at a path that cannot be created (file where dir should be)
+        sw2.USAGE_LOG_PATH = pathlib.Path("/dev/null/impossible/path/usage.jsonl")
+        try:
+            sw2.append_usage_log({"ts": "x"})  # must not raise
+        finally:
+            sw2.USAGE_LOG_PATH = orig
+
+    # --- run_worker json-output includes usage ---
+
+    def test_json_output_includes_usage_field(self):
+        import io
+        with tempfile.TemporaryDirectory() as tmpdir:
+            spec = pathlib.Path(tmpdir) / "spec.md"
+            spec.write_text("# Task: test")
+            out = pathlib.Path(tmpdir) / "output.py"
+            args = sw.parse_args([
+                "--task", str(spec), "--out", str(out),
+                "--no-validate", "--no-backup", "--json-output",
+            ])
+            good_response = "```python\ndef hello(): return 1\n```"
+            fake_usage = {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150}
+            stdout_cap = io.StringIO()
+
+            with patch.object(sw, "detect_backend", return_value=self._fake_remote_backend()), \
+                 patch.object(sw, "call_model", return_value=(good_response, fake_usage)), \
+                 patch.object(sw, "append_usage_log", return_value=None), \
+                 patch("sys.stdout", stdout_cap):
+                exit_code = sw.run_worker(args)
+
+            self.assertEqual(exit_code, 0)
+            data = json.loads(stdout_cap.getvalue().strip())
+            self.assertIn("usage", data)
+            self.assertEqual(data["usage"]["prompt_tokens"], 100)
+            self.assertEqual(data["usage"]["completion_tokens"], 50)
+            self.assertIn("cost_usd", data["usage"])
 
 
 if __name__ == "__main__":
