@@ -17,6 +17,12 @@ CONFIG_PATH = pathlib.Path(os.environ.get(
     str(pathlib.Path.home() / ".config" / "foreman" / "config.json"),
 ))
 
+# Append-only usage log for `foreman stats`.  Override with FOREMAN_USAGE_LOG.
+USAGE_LOG_PATH = pathlib.Path(os.environ.get(
+    "FOREMAN_USAGE_LOG",
+    str(pathlib.Path.home() / ".local" / "share" / "foreman" / "usage.jsonl"),
+))
+
 # ---------------------------------------------------------------------------
 # Backend definitions
 # ---------------------------------------------------------------------------
@@ -69,3 +75,21 @@ REMOTE_ENV_VAR: dict[str, str] = {
 
 # All valid remote provider names (used for validation in setup).
 VALID_REMOTE_PROVIDERS: list[str] = [name for name, *_ in REMOTE_BACKENDS]
+
+# ---------------------------------------------------------------------------
+# Pricing table  (approximate mid-2025 list prices, USD per 1 M tokens)
+# ---------------------------------------------------------------------------
+# Key: (provider_name, model_name)  →  (input_usd_per_1M, output_usd_per_1M)
+# Use (provider, None) as the fallback for any model from that provider.
+# Local providers always return (0.0, 0.0).
+MODEL_PRICING: dict[tuple[str, str | None], tuple[float, float]] = {
+    # Remote — default models
+    ("groq",          "llama-3.1-8b-instant"):                          (0.05,  0.08),
+    ("together",      "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo"):  (0.18,  0.18),
+    ("gemini",        "gemini-2.0-flash"):                             (0.10,  0.40),
+    ("openai",        "gpt-4o-mini"):                                  (0.15,  0.60),
+    # Local — always zero
+    ("ollama",        None):                                           (0.0,   0.0),
+    ("lmstudio",      None):                                           (0.0,   0.0),
+    ("llama.cpp/mlx", None):                                           (0.0,   0.0),
+}
