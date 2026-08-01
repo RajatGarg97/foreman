@@ -1,4 +1,4 @@
-"""Shared backend configuration for all foreman scripts.
+"""Shared backend configuration for all journeyman scripts.
 
 This is the single source of truth for provider/backend data.
 Import from here — do not duplicate these lists.
@@ -13,14 +13,14 @@ import pathlib
 # ---------------------------------------------------------------------------
 
 CONFIG_PATH = pathlib.Path(os.environ.get(
-    "FOREMAN_CONFIG",
-    str(pathlib.Path.home() / ".config" / "foreman" / "config.json"),
+    "JOURNEYMAN_CONFIG",
+    str(pathlib.Path.home() / ".config" / "journeyman" / "config.json"),
 ))
 
-# Append-only usage log for `foreman stats`.  Override with FOREMAN_USAGE_LOG.
+# Append-only usage log for `journeyman stats`.  Override with JOURNEYMAN_USAGE_LOG.
 USAGE_LOG_PATH = pathlib.Path(os.environ.get(
-    "FOREMAN_USAGE_LOG",
-    str(pathlib.Path.home() / ".local" / "share" / "foreman" / "usage.jsonl"),
+    "JOURNEYMAN_USAGE_LOG",
+    str(pathlib.Path.home() / ".local" / "share" / "journeyman" / "usage.jsonl"),
 ))
 
 # ---------------------------------------------------------------------------

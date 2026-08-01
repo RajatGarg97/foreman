@@ -1,5 +1,5 @@
 ---
-name: foreman
+name: journeyman
 description: >
   Offload implementation-heavy tasks (writing code, applying changes, debugging,
   refactoring) to a local or economical model while the primary agent generates a tight
@@ -9,7 +9,7 @@ description: >
   those stay with the frontier model.
 ---
 
-# foreman
+# journeyman
 
 The primary agent (you) owns requirements, spec generation, and review.
 A local or economical worker model writes the actual source code.
@@ -18,7 +18,7 @@ A local or economical worker model writes the actual source code.
 
 ## When to activate
 
-**Activate foreman when the task is:**
+**Activate journeyman when the task is:**
 - Writing or rewriting a source file from a clear spec
 - Implementing a function, class, or module with known signatures
 - Applying a well-understood change to existing code
@@ -96,7 +96,7 @@ def run(args: argparse.Namespace) -> int: ...
 
 ```bash
 # Option A — spec file:
-foreman worker \
+journeyman worker \
   --task tasks/<spec-file>.md \
   --out <output-file> \
   [--context <file1> <file2> ...] \
@@ -110,7 +110,7 @@ foreman worker \
   [--json-output]
 
 # Option B — pipe spec directly (no temp file, preferred for agent use):
-foreman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
+journeyman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
 # Task: ...
 ## Output file
 path/to/output.py
@@ -145,7 +145,7 @@ SPEC
 ```
 
 The worker auto-detects the preferred available backend (local first, remote fallback)
-and prints a one-line notice to stderr: `[foreman] Using ollama / llama3:8b (local)`.
+and prints a one-line notice to stderr: `[journeyman] Using ollama / llama3:8b (local)`.
 
 If no backend is found, the worker exits 2 with setup instructions.
 **Do not consume a code retry for exit code 2** — it is a configuration error, not a model failure.
@@ -217,28 +217,28 @@ Always include in your final response:
 - **Remote backends**: the spec and any `--context` files are sent to the remote API
   endpoint. The worker always prints a warning to stderr for remote use
 - Files the worker writes: `--out` (atomic), `<out>.bak`, `<out>.partial`
-- All scripts live in this skill's `src/foreman` directory; nothing is downloaded at runtime
+- All scripts live in this skill's `src/journeyman` directory; nothing is downloaded at runtime
 - No telemetry
 
 ---
 
 ## Agent integration (Claude Code / Codex CLI / Cursor / Copilot / Gemini)
 
-Foreman ships with ready-to-paste snippets in the `templates/` directory:
+Journeyman ships with ready-to-paste snippets in the `templates/` directory:
 
 | Agent | File to edit | Template |
 |---|---|---|
 | Claude Code | `CLAUDE.md` in project root | `templates/CLAUDE.md` |
 | Codex CLI | `AGENTS.md` in project root | `templates/AGENTS.md` |
-| Cursor (current) | `.cursor/rules/foreman.mdc` | `templates/foreman.mdc` |
+| Cursor (current) | `.cursor/rules/journeyman.mdc` | `templates/journeyman.mdc` |
 | Cursor (legacy) | `.cursorrules` in project root | `templates/cursorrules` |
 | GitHub Copilot | `.github/copilot-instructions.md` | `templates/copilot-instructions.md` |
 | Gemini CLI | `GEMINI.md` in project root | `templates/GEMINI.md` |
 
 After adding the snippet, the agent will automatically route eligible implementation
-tasks through foreman based on the trigger conditions in the template.
+tasks through journeyman based on the trigger conditions in the template.
 
-**Important**: invoke foreman from the project root so that relative `--task`, `--out`,
+**Important**: invoke journeyman from the project root so that relative `--task`, `--out`,
 and `--context` paths resolve correctly. Use `--root` to specify the project root
 explicitly if the agent's working directory differs.
 
@@ -246,7 +246,7 @@ explicitly if the agent's working directory differs.
 
 ```bash
 # Pipe spec, capture JSON result, check exit code:
-result=$(foreman worker --task - --out src/output.py --json-output <<'SPEC'
+result=$(journeyman worker --task - --out src/output.py --json-output <<'SPEC'
 ...
 SPEC
 )

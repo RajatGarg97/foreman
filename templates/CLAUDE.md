@@ -1,22 +1,22 @@
-# foreman — Claude Code integration
+# journeyman — Claude Code integration
 
-Paste this snippet into your project's `CLAUDE.md` to enable the foreman skill.
+Paste this snippet into your project's `CLAUDE.md` to enable the journeyman skill.
 
 ---
 
-## foreman — economical worker model
+## journeyman — economical worker model
 
-foreman offloads implementation-heavy tasks (writing a file, applying a patch,
-fixing a specific bug) to a local or economical model. You write the spec; foreman
+journeyman offloads implementation-heavy tasks (writing a file, applying a patch,
+fixing a specific bug) to a local or economical model. You write the spec; journeyman
 routes it to the preferred available backend (local first) and validates the output.
 
-**Use foreman when:**
+**Use journeyman when:**
 - Writing or rewriting a source file from a clear spec
 - Implementing a function or module with known signatures
 - Applying a well-understood change to existing code
 - Debugging a specific, well-scoped issue with a clear fix direction
 
-**Do NOT use foreman for:**
+**Do NOT use journeyman for:**
 - Architecture or design decisions
 - Exploratory or uncertain tasks
 - Anything where you would normally think out loud before coding
@@ -27,14 +27,14 @@ routes it to the preferred available backend (local first) and validates the out
 ```bash
 # 1. Write spec to tasks/<name>.md (see template below)
 # 2. Run worker
-foreman worker --task tasks/<name>.md --out <output-path> [--expect '<symbol>']
+journeyman worker --task tasks/<name>.md --out <output-path> [--expect '<symbol>']
 # 3. Check exit code, then review the output against the spec
 ```
 
 **Or pipe the spec directly (no temp file needed):**
 
 ```bash
-foreman worker --task - --out src/parser.py --expect 'def parse_args' <<'SPEC'
+journeyman worker --task - --out src/parser.py --expect 'def parse_args' <<'SPEC'
 # Task: write a CSV argument parser
 ## Output file
 src/parser.py
@@ -56,7 +56,7 @@ SPEC
 |---|---|---|
 | 0 | Success — file written and validated | Review output |
 | 1 | No code block in response | Tighten spec; re-run |
-| 2 | Config / backend / network error | Run `foreman setup --list`; do NOT retry |
+| 2 | Config / backend / network error | Run `journeyman setup --list`; do NOT retry |
 | 3 | Validation failed after retries | Fix file directly; disclose |
 | 4 | Stream interrupted | Re-run |
 | 5 | Expected pattern missing after retries | Tighten `--expect` / signatures; re-run |
@@ -107,7 +107,7 @@ def example(arg: str) -> int: ...
 If any check fails: add a `## Corrections` section to the spec and re-run once.
 If it fails again: fix the file directly and disclose what you changed.
 
-### Disclosure (include in every response after using foreman)
+### Disclosure (include in every response after using journeyman)
 
 ```
 Worker: <model name> (<local/remote>)
@@ -118,6 +118,6 @@ Direct fixes: <none / what you changed and why>
 ### Setup
 
 ```bash
-foreman setup --list      # see available backends
-foreman setup --prefer-remote groq   # set fallback if no local model
+journeyman setup --list      # see available backends
+journeyman setup --prefer-remote groq   # set fallback if no local model
 ```

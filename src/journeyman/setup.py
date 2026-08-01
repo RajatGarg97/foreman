@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""foreman setup: detect backends, configure remote preferences, save config.
+"""journeyman setup: detect backends, configure remote preferences, save config.
 
 Usage:
     python3 setup.py                          # interactive: detect, configure
@@ -47,14 +47,14 @@ No local model server found. To run models locally (any ONE of these):
   mlx_lm (Apple):     pip install mlx-lm
                       then: mlx_lm.server --model <hf-repo>
 
-Alternatively, set a remote API key env var and foreman will use it as fallback:
+Alternatively, set a remote API key env var and journeyman will use it as fallback:
   export GROQ_API_KEY=...
   export GEMINI_API_KEY=...
   export TOGETHER_API_KEY=...
   export OPENAI_API_KEY=...
 
 Or store a key in the config file (mode 0600):
-  foreman setup --set-api-key groq <key>
+  journeyman setup --set-api-key groq <key>
 """
 
 
@@ -178,7 +178,7 @@ def cmd_show_config() -> int:
 
 def cmd_interactive() -> int:
     """Run an interactive setup flow."""
-    print("foreman setup\n")
+    print("journeyman setup\n")
 
     local_found = []
     for name, url, api_type in LOCAL_BACKENDS:
@@ -222,7 +222,7 @@ def cmd_interactive() -> int:
             elif choice not in ("skip", ""):
                 print("Skipping.")
 
-    print("\nSetup complete. Run: foreman setup --list to verify.")
+    print("\nSetup complete. Run: journeyman setup --list to verify.")
     return 0
 
 
@@ -232,8 +232,8 @@ def cmd_interactive() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="foreman setup",
-        description="Configure foreman model backend preferences.",
+        prog="journeyman setup",
+        description="Configure journeyman model backend preferences.",
     )
     ap.add_argument("--list", action="store_true", help="Show all available backends")
     ap.add_argument(
