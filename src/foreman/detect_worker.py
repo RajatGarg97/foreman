@@ -42,27 +42,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pathlib
 import sys
 
-# ---------------------------------------------------------------------------
-# Bootstrap: ensure scripts/ is importable as a package regardless of cwd.
-# ---------------------------------------------------------------------------
-_SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
-if str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
-
-from backend_util import (  # noqa: E402
+from .backend_util import (
     list_models_ollama,
     list_models_openai,
     load_config,
     pick_local_model,
 )
-from constants import (  # noqa: E402
+from .constants import (
     LOCAL_BACKENDS,
     REMOTE_BACKENDS,
 )
-
 
 # ---------------------------------------------------------------------------
 # Detection

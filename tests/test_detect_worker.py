@@ -1,4 +1,4 @@
-"""Tests for scripts/detect_worker.py
+"""Tests for src/foreman/detect_worker.py
 
 Run with:  python3 -m unittest tests/test_detect_worker.py -v
 """
@@ -13,11 +13,10 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 REPO_ROOT = pathlib.Path(__file__).parent.parent
-SCRIPTS = REPO_ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-import backend_util as bu  # noqa: E402
-import detect_worker as dw  # noqa: E402
+from foreman import backend_util as bu
+from foreman import detect_worker as dw
 
 
 def _make_urlopen_response(body: bytes):

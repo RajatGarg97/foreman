@@ -17,25 +17,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pathlib
 import sys
 
-# ---------------------------------------------------------------------------
-# Bootstrap: ensure scripts/ is importable regardless of cwd.
-# ---------------------------------------------------------------------------
-_SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
-if str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
-
-from backend_util import (  # noqa: E402
-    CONFIG_PATH,
+from . import backend_util as _backend_util
+from .backend_util import (
     list_models_ollama,
     list_models_openai,
     load_config,
     save_config,
 )
-import backend_util as _backend_util  # noqa: E402 — live CONFIG_PATH for messages
-from constants import (  # noqa: E402
+from .constants import (
     LOCAL_BACKENDS,
     REMOTE_BACKENDS,
     VALID_REMOTE_PROVIDERS,
@@ -92,7 +83,6 @@ def cmd_list() -> int:
     for name, env_var, endpoint, default_model in [
         (n, e, u, m) for n, e, u, _, m in REMOTE_BACKENDS
     ]:
-        api_key = os.environ.get(env_var) or config.get("api_keys", {}).get(name)
         if os.environ.get(env_var):
             status = "✓ env key    "
         elif config.get("api_keys", {}).get(name):

@@ -217,7 +217,7 @@ Always include in your final response:
 - **Remote backends**: the spec and any `--context` files are sent to the remote API
   endpoint. The worker always prints a warning to stderr for remote use
 - Files the worker writes: `--out` (atomic), `<out>.bak`, `<out>.partial`
-- All scripts live in this skill's `scripts/` directory; nothing is downloaded at runtime
+- All scripts live in this skill's `src/foreman` directory; nothing is downloaded at runtime
 - No telemetry
 
 ---

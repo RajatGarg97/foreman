@@ -30,16 +30,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# ---------------------------------------------------------------------------
-# Bootstrap: ensure scripts/ is importable regardless of cwd.
-# ---------------------------------------------------------------------------
-_SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
-if str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
-
-from constants import REMOTE_ENV_VAR, USAGE_LOG_PATH, MODEL_PRICING  # noqa: E402
-from backend_util import load_config, read_text_utf8  # noqa: E402
-import detect_worker  # noqa: E402
+from . import detect_worker
+from .backend_util import load_config, read_text_utf8
+from .constants import MODEL_PRICING, REMOTE_ENV_VAR, USAGE_LOG_PATH
 
 # Maximum automatic retries on generation/validation failure.
 MAX_RETRIES = 2
@@ -121,7 +114,7 @@ def detect_backend() -> dict:
     preferred_remote = config.get("preferred_remote")
     try:
         backend = detect_worker.detect(preferred_remote=preferred_remote)
-    except Exception as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         raise WorkerError(f"Backend detection failed: {exc}", exit_code=2)
 
     if backend is None:
@@ -243,7 +236,7 @@ def _chat_url(backend: dict) -> str:
     ``.../openai``), so only ``/chat/completions`` is appended.
     """
     base = backend["endpoint"].rstrip("/")
-    if base.endswith("/v1") or base.endswith("/openai"):
+    if base.endswith(("/v1", "/openai")):
         return f"{base}/chat/completions"
     return f"{base}/v1/chat/completions"
 
@@ -367,8 +360,8 @@ def append_usage_log(entry: dict) -> None:
         USAGE_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
         with open(USAGE_LOG_PATH, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry) + "\n")
-    except Exception:  # noqa: BLE001
-        pass  # Logging is best-effort; never break the worker.
+    except OSError:
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -413,6 +406,7 @@ def validate_python(code: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         )
         if result.returncode != 0:
             return result.stderr.strip()
@@ -440,6 +434,7 @@ def validate_javascript(code: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         )
         if result.returncode != 0:
             return result.stderr.strip()
@@ -467,6 +462,7 @@ def validate_bash(code: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         )
         if result.returncode != 0:
             return result.stderr.strip()
@@ -508,6 +504,7 @@ def validate_typescript(code: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         if result.returncode != 0:
             return (result.stdout or result.stderr).strip() or "tsc --noEmit failed"
@@ -726,15 +723,14 @@ def run_worker(args: argparse.Namespace) -> int:
             continue
 
         # Check expected pattern.
-        if args.expect:
-            if not check_expect_pattern(code, args.expect):
-                last_error = f"Expected pattern not found: {args.expect!r}"
-                if attempt == MAX_RETRIES:
-                    print(f"[foreman] {last_error}", file=sys.stderr)
-                    result_data["error"] = last_error
-                    result_data["retries"] = retry_log
-                    return _finish(False, exit_code=5)
-                continue
+        if args.expect and not check_expect_pattern(code, args.expect):
+            last_error = f"Expected pattern not found: {args.expect!r}"
+            if attempt == MAX_RETRIES:
+                print(f"[foreman] {last_error}", file=sys.stderr)
+                result_data["error"] = last_error
+                result_data["retries"] = retry_log
+                return _finish(False, exit_code=5)
+            continue
 
         # Validate syntax.
         if not args.no_validate:

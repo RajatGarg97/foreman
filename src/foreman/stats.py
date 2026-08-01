@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """foreman stats — show cumulative usage from the local usage log.
 
 Usage:
@@ -10,19 +9,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import pathlib
 import sys
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
-# ---------------------------------------------------------------------------
-# Bootstrap: ensure scripts/ is importable regardless of cwd.
-# ---------------------------------------------------------------------------
-_SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
-if str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
-
-from constants import USAGE_LOG_PATH  # noqa: E402
-
+from .constants import USAGE_LOG_PATH
 
 # ---------------------------------------------------------------------------
 # Log loading
@@ -113,7 +103,7 @@ def print_stats_table(entries: list[dict]) -> None:
 
     def _row(runs, provider, model, tokens, cost):
         return (
-            f" {str(runs):<{W[0]}}"
+            f" {runs!s:<{W[0]}}"
             f"  {provider:<{W[1]}}"
             f"  {model:<{W[2]}}"
             f"  {tokens:>{W[3]}}"

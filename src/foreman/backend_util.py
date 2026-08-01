@@ -10,9 +10,10 @@ import os
 import pathlib
 import re
 import stat
+import urllib.error
 import urllib.request
 
-from constants import CONFIG_PATH  # re-exported for callers/tests
+from .constants import CONFIG_PATH  # re-exported for callers/tests
 
 # Patterns that usually are not usable as chat/code-generation workers.
 _NON_CHAT_RE = re.compile(
@@ -28,7 +29,7 @@ def get_json(url: str, timeout: int = 3):
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             return json.loads(resp.read())
-    except Exception:
+    except (OSError, json.JSONDecodeError, ValueError):
         return None
 
 
@@ -53,7 +54,7 @@ def load_config() -> dict:
     if CONFIG_PATH.exists():
         try:
             return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, json.JSONDecodeError):
             pass
     return {}
 
@@ -111,7 +112,7 @@ def pick_local_model(models: list[str], preferred: str | None = None) -> str:
         return preferred
     chat = [m for m in models if not is_non_chat_model(m)]
     pool = chat or list(models)
-    return sorted(pool, key=_model_sort_key)[0]
+    return min(pool, key=_model_sort_key)
 
 
 def read_text_utf8(path: pathlib.Path) -> str:
