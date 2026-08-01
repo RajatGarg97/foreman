@@ -1,5 +1,6 @@
 import sys
 
+
 def print_help():
     print("""foreman — route implementation tasks to a local or economical model
 

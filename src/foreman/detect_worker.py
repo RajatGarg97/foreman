@@ -42,7 +42,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pathlib
 import sys
 
 from .backend_util import (
@@ -55,7 +54,6 @@ from .constants import (
     LOCAL_BACKENDS,
     REMOTE_BACKENDS,
 )
-
 
 # ---------------------------------------------------------------------------
 # Detection
