@@ -1,4 +1,4 @@
-"""Tests for scripts/sb_worker.py
+"""Tests for src/foreman/sb_worker.py
 
 Run with:  python3 -m unittest tests/test_sb_worker.py -v
 """
@@ -13,10 +13,9 @@ import unittest
 from unittest.mock import patch
 
 REPO_ROOT = pathlib.Path(__file__).parent.parent
-SCRIPTS = REPO_ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-import sb_worker as sw  # noqa: E402
+from foreman import sb_worker as sw
 
 
 # ---------------------------------------------------------------------------
@@ -808,7 +807,7 @@ class TestCostTracking(unittest.TestCase):
             entry = {"ts": "2026-07-26T10:00:00Z", "provider": "groq",
                      "model": "llama-3.1-8b-instant", "cost_usd": 0.0001}
             # Temporarily redirect USAGE_LOG_PATH
-            import scripts.sb_worker as sw2
+            import foreman.sb_worker as sw2
             orig = sw2.USAGE_LOG_PATH
             sw2.USAGE_LOG_PATH = log_path
             try:
@@ -822,7 +821,7 @@ class TestCostTracking(unittest.TestCase):
             self.assertEqual(parsed["provider"], "groq")
 
     def test_append_usage_log_never_raises_on_bad_path(self):
-        import scripts.sb_worker as sw2
+        import foreman.sb_worker as sw2
         orig = sw2.USAGE_LOG_PATH
         # Point at a path that cannot be created (file where dir should be)
         sw2.USAGE_LOG_PATH = pathlib.Path("/dev/null/impossible/path/usage.jsonl")

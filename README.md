@@ -14,14 +14,15 @@ By enforcing this contract, you save expensive API tokens on repetitive code gen
 
 ### 1. Install the CLI
 
-Clone this repository and run the installer to link the `foreman` command to your PATH:
+You can install `foreman` directly as a Python package from the repository root:
 
 ```bash
 git clone <this-repo-url> foreman
 cd foreman
-./install.sh
+pip install .
 ```
-*(This registers the skill for Claude Code under `~/.claude/skills/foreman`. Other agents use the paste-in templates below. Run `./install.sh --copy` for a standalone installation.)*
+
+Alternatively, you can run `./install.sh` which runs `pip install` and registers the skill for Claude Code under `~/.claude/skills/foreman`. (Use `./install.sh --copy` for a standalone copy-mode installation.)
 
 ### 2. Configure your Worker Model
 
@@ -114,7 +115,7 @@ foreman worker --task tasks/01-parser.md --out src/parser.py --stream
 
 ## Requirements & Trust
 
-- **Python 3.7+** (No `pip install` required; standard library only).
+- **Python 3.7+** (No external dependencies; standard library only).
 - **Data flow**: If you use a local backend (Ollama/LM Studio), **no data leaves your machine**. If you use a remote fallback, specs and injected context files are sent to that API.
 - **Safety**: `foreman` performs atomic writes. If a file exists, it automatically creates a `.bak` copy before overwriting.
 

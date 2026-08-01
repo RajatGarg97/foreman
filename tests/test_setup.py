@@ -1,4 +1,4 @@
-"""Tests for scripts/setup.py and scripts/backend_util.py config helpers.
+"""Tests for src/foreman/setup.py and src/foreman/backend_util.py config helpers.
 
 Run with:  python3 -m unittest tests/test_setup.py -v
 """
@@ -13,12 +13,10 @@ import unittest
 from unittest.mock import patch
 
 REPO_ROOT = pathlib.Path(__file__).parent.parent
-SCRIPTS = REPO_ROOT / "scripts"
-# Import the same top-level modules the CLI scripts use (avoid scripts.* dual import).
-sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
-import backend_util as bu  # noqa: E402
-import setup  # noqa: E402
+from foreman import backend_util as bu
+from foreman import setup
 
 
 # ---------------------------------------------------------------------------
