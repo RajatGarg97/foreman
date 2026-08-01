@@ -1,4 +1,4 @@
-"""Shared config and HTTP helpers for foreman scripts.
+"""Shared config and HTTP helpers for journeyman scripts.
 
 Single source for load/save config, model listing, and local model picking.
 Import from here — do not duplicate these helpers in setup/detect/worker.
@@ -50,7 +50,7 @@ def list_models_ollama(base_url: str) -> list[str] | None:
 
 
 def load_config() -> dict:
-    """Load saved foreman config, or return empty dict."""
+    """Load saved journeyman config, or return empty dict."""
     if CONFIG_PATH.exists():
         try:
             return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))

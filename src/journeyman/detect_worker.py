@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect the preferred local-first model backend for foreman worker tasks.
+"""Detect the preferred local-first model backend for journeyman worker tasks.
 
 Priority:
   1. Local servers (no data leaves the machine):
@@ -192,12 +192,12 @@ def _cmd_detect(require_local: bool) -> int:
         if require_local:
             print(
                 "No local model server found (--require-local set). "
-                "Run: foreman setup --list",
+                "Run: journeyman setup --list",
                 file=sys.stderr,
             )
         else:
             print(
-                "No model backend found. Run: foreman setup --list",
+                "No model backend found. Run: journeyman setup --list",
                 file=sys.stderr,
             )
         return 1
@@ -205,7 +205,7 @@ def _cmd_detect(require_local: bool) -> int:
     # Warn about remote use before printing JSON so callers can capture JSON cleanly.
     if not result["is_local"]:
         print(
-            f"[foreman] WARNING: Using remote backend '{result['name']}' — "
+            f"[journeyman] WARNING: Using remote backend '{result['name']}' — "
             f"spec and context files will be sent to {result['endpoint']}",
             file=sys.stderr,
         )
@@ -225,7 +225,7 @@ def _cmd_detect(require_local: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Detect preferred local-first model backend for foreman.",
+        description="Detect preferred local-first model backend for journeyman.",
     )
     ap.add_argument("--list", action="store_true", help="Show all backends (human-readable)")
     ap.add_argument(

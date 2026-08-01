@@ -1,17 +1,17 @@
-# foreman — Cursor integration (legacy)
+# journeyman — Cursor integration (legacy)
 
-> Prefer the modern rule at `templates/foreman.mdc` → `.cursor/rules/foreman.mdc`.
+> Prefer the modern rule at `templates/journeyman.mdc` → `.cursor/rules/journeyman.mdc`.
 > This file is kept for projects still using a root `.cursorrules`.
 
 Paste this snippet into your project's `.cursorrules` file.
 
 ---
 
-## foreman — economical worker model
+## journeyman — economical worker model
 
-Use the `foreman` CLI tool to offload implementation-heavy tasks (writing a
+Use the `journeyman` CLI tool to offload implementation-heavy tasks (writing a
 complete file from a spec, applying a known patch, fixing a scoped bug) to a
-local or economical model. You write the spec and review the result; foreman handles
+local or economical model. You write the spec and review the result; journeyman handles
 model selection and syntax validation.
 
 ### Trigger conditions
@@ -19,7 +19,7 @@ model selection and syntax validation.
 - A diff or patch is well-understood and can be expressed as a numbered spec
 - Debugging a specific issue with a clear fix direction
 
-### Do NOT use foreman
+### Do NOT use journeyman
 - For architecture or design decisions
 - For exploratory or uncertain tasks
 - When you would need to reason through the problem before knowing the answer
@@ -28,7 +28,7 @@ model selection and syntax validation.
 
 ```bash
 # Pipe spec directly (no temp files):
-foreman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
+journeyman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
 # Task: <one sentence>
 ## Output file
 <relative path from project root>
@@ -58,7 +58,7 @@ If review fails: add `## Corrections` to spec, re-run once. If still fails, fix 
 ### Exit codes
 - `0` → success, review output
 - `1` → tighten spec, re-run
-- `2` → run `foreman setup --list`, do NOT retry
+- `2` → run `journeyman setup --list`, do NOT retry
 - `3` → fix file directly
 - `4` → re-run
 - `5` → expected pattern missing; tighten `--expect`, re-run

@@ -1,4 +1,4 @@
-"""foreman stats — show cumulative usage from the local usage log.
+"""journeyman stats — show cumulative usage from the local usage log.
 
 Usage:
     python3 stats.py                # full history table
@@ -110,7 +110,7 @@ def print_stats_table(entries: list[dict]) -> None:
             f"  {cost:>{W[4]}}"
         )
 
-    print("\nforeman usage stats")
+    print("\njourneyman usage stats")
     print(sep)
     print(_row("Runs", "Provider", "Model", "Tokens", "Cost"))
     print(sep)
@@ -129,10 +129,10 @@ def print_stats_table(entries: list[dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="foreman stats",
+        prog="journeyman stats",
         description=(
-            "Show foreman worker usage statistics from the local log.\n"
-            f"Log path: {USAGE_LOG_PATH}  (override via FOREMAN_USAGE_LOG env var)"
+            "Show journeyman worker usage statistics from the local log.\n"
+            f"Log path: {USAGE_LOG_PATH}  (override via JOURNEYMAN_USAGE_LOG env var)"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

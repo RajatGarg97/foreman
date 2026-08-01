@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Send a one-file implementation spec to a local or economical model and write the output.
 
-foreman worker -- the execution engine.
+journeyman worker -- the execution engine.
 
 Backend is auto-detected via detect_worker.py (local first, remote fallback).
 
@@ -95,7 +95,7 @@ class StreamInterrupted(Exception):
 # ---------------------------------------------------------------------------
 
 def _load_config() -> dict:
-    """Load saved foreman config, or return empty dict."""
+    """Load saved journeyman config, or return empty dict."""
     return load_config()
 
 
@@ -119,14 +119,14 @@ def detect_backend() -> dict:
 
     if backend is None:
         raise WorkerError(
-            "No model backend found.\nRun: foreman setup --list",
+            "No model backend found.\nRun: journeyman setup --list",
             exit_code=2,
         )
 
     # Forward remote-use warning (same as CLI detect).
     if not backend.get("is_local"):
         print(
-            f"[foreman] WARNING: Using remote backend '{backend['name']}' — "
+            f"[journeyman] WARNING: Using remote backend '{backend['name']}' — "
             f"spec and context files will be sent to {backend['endpoint']}",
             file=sys.stderr,
         )
@@ -138,7 +138,7 @@ def detect_backend() -> dict:
     if not backend.get("model"):
         raise WorkerError(
             f"Backend '{backend.get('name')}' returned no model. "
-            "Run: foreman setup --list",
+            "Run: journeyman setup --list",
             exit_code=2,
         )
 
@@ -481,7 +481,7 @@ def validate_typescript(code: str) -> str | None:
     tsc = shutil.which("tsc")
     if not tsc:
         print(
-            "[foreman] WARNING: tsc not found; skipping TypeScript syntax check. "
+            "[journeyman] WARNING: tsc not found; skipping TypeScript syntax check. "
             "Install TypeScript (npm i -g typescript) or pass --no-validate.",
             file=sys.stderr,
         )
@@ -591,14 +591,14 @@ def run_worker(args: argparse.Namespace) -> int:
     else:
         task_path = root / args.task if not pathlib.Path(args.task).is_absolute() else pathlib.Path(args.task)
         if not task_path.exists():
-            print(f"[foreman] Spec file not found: {task_path}", file=sys.stderr)
+            print(f"[journeyman] Spec file not found: {task_path}", file=sys.stderr)
             result_data["error"] = f"Spec file not found: {task_path}"
             result_data["exit_code"] = 2
             return _finish(False, exit_code=2)
         try:
             spec = read_text_utf8(task_path)
         except (UnicodeDecodeError, OSError) as exc:
-            print(f"[foreman] Cannot read spec file {task_path}: {exc}", file=sys.stderr)
+            print(f"[journeyman] Cannot read spec file {task_path}: {exc}", file=sys.stderr)
             result_data["error"] = f"Cannot read spec file: {task_path}"
             return _finish(False, exit_code=2)
 
@@ -611,14 +611,14 @@ def run_worker(args: argparse.Namespace) -> int:
         if not p.is_absolute():
             p = root / p
         if not p.exists():
-            print(f"[foreman] Context file not found: {p}", file=sys.stderr)
+            print(f"[journeyman] Context file not found: {p}", file=sys.stderr)
             result_data["error"] = f"Context file not found: {p}"
             return _finish(False, exit_code=2)
         try:
             content = read_text_utf8(p)
         except (UnicodeDecodeError, OSError) as exc:
             print(
-                f"[foreman] Cannot read context file {p}: {exc}",
+                f"[journeyman] Cannot read context file {p}: {exc}",
                 file=sys.stderr,
             )
             result_data["error"] = f"Cannot read context file: {p}"
@@ -628,7 +628,7 @@ def run_worker(args: argparse.Namespace) -> int:
 
     if total_context_bytes > CONTEXT_SIZE_WARN_BYTES:
         print(
-            f"[foreman] WARNING: total context size is "
+            f"[journeyman] WARNING: total context size is "
             f"{total_context_bytes // 1024}KB — smaller models may truncate or fail.",
             file=sys.stderr,
         )
@@ -646,7 +646,7 @@ def run_worker(args: argparse.Namespace) -> int:
     try:
         backend = detect_backend()
     except WorkerError as exc:
-        print(f"[foreman] {exc}", file=sys.stderr)
+        print(f"[journeyman] {exc}", file=sys.stderr)
         result_data["error"] = str(exc)
         return _finish(False, exit_code=exc.exit_code)
 
@@ -657,7 +657,7 @@ def run_worker(args: argparse.Namespace) -> int:
     }
 
     print(
-        f"[foreman] Using {backend['name']} / {backend['model']} "
+        f"[journeyman] Using {backend['name']} / {backend['model']} "
         f"({'local' if backend['is_local'] else 'remote'})",
         file=sys.stderr,
     )
@@ -687,7 +687,7 @@ def run_worker(args: argparse.Namespace) -> int:
             })
             retry_log.append(last_error)
             print(
-                f"[foreman] Retry {attempt}/{MAX_RETRIES}: {last_error[:120]}",
+                f"[journeyman] Retry {attempt}/{MAX_RETRIES}: {last_error[:120]}",
                 file=sys.stderr,
             )
 
@@ -700,14 +700,14 @@ def run_worker(args: argparse.Namespace) -> int:
             partial_path = out_path.with_suffix(out_path.suffix + ".partial")
             partial_path.write_text(exc.partial)
             print(
-                f"[foreman] Stream interrupted. Partial output saved: {partial_path}",
+                f"[journeyman] Stream interrupted. Partial output saved: {partial_path}",
                 file=sys.stderr,
             )
             result_data["error"] = "stream interrupted"
             result_data["partial"] = str(partial_path)
             return _finish(False, exit_code=4)
         except WorkerError as exc:
-            print(f"[foreman] {exc}", file=sys.stderr)
+            print(f"[journeyman] {exc}", file=sys.stderr)
             result_data["error"] = str(exc)
             return _finish(False, exit_code=exc.exit_code)
 
@@ -716,7 +716,7 @@ def run_worker(args: argparse.Namespace) -> int:
         if code is None:
             last_error = "Response contained no fenced code block."
             if attempt == MAX_RETRIES:
-                print(f"[foreman] {last_error}", file=sys.stderr)
+                print(f"[journeyman] {last_error}", file=sys.stderr)
                 result_data["error"] = last_error
                 result_data["retries"] = retry_log
                 return _finish(False, exit_code=1)
@@ -726,7 +726,7 @@ def run_worker(args: argparse.Namespace) -> int:
         if args.expect and not check_expect_pattern(code, args.expect):
             last_error = f"Expected pattern not found: {args.expect!r}"
             if attempt == MAX_RETRIES:
-                print(f"[foreman] {last_error}", file=sys.stderr)
+                print(f"[journeyman] {last_error}", file=sys.stderr)
                 result_data["error"] = last_error
                 result_data["retries"] = retry_log
                 return _finish(False, exit_code=5)
@@ -738,7 +738,7 @@ def run_worker(args: argparse.Namespace) -> int:
             if validation_error:
                 last_error = f"Syntax validation failed:\n{validation_error}"
                 if attempt == MAX_RETRIES:
-                    print(f"[foreman] {last_error}", file=sys.stderr)
+                    print(f"[journeyman] {last_error}", file=sys.stderr)
                     result_data["error"] = last_error
                     result_data["retries"] = retry_log
                     return _finish(False, exit_code=3)
@@ -748,7 +748,7 @@ def run_worker(args: argparse.Namespace) -> int:
         try:
             write_atomic(out_path, code, backup=not args.no_backup)
         except OSError as exc:
-            print(f"[foreman] Cannot write {out_path}: {exc}", file=sys.stderr)
+            print(f"[journeyman] Cannot write {out_path}: {exc}", file=sys.stderr)
             result_data["error"] = str(exc)
             return _finish(False, exit_code=2)
 
@@ -760,17 +760,17 @@ def run_worker(args: argparse.Namespace) -> int:
         if total_tok:
             cost_str = f"${cost_usd:.5f}" if cost_usd else "$0.000"
             print(
-                f"[foreman] {total_tok:,} tokens"
+                f"[journeyman] {total_tok:,} tokens"
                 f" ({prompt_tok:,} in + {compl_tok:,} out)"
                 f" | est. cost: {cost_str}",
                 file=sys.stderr,
             )
         else:
-            print("[foreman] Token count unavailable for this backend.", file=sys.stderr)
+            print("[journeyman] Token count unavailable for this backend.", file=sys.stderr)
 
-        print(f"[foreman] Written: {out_path}", file=sys.stderr)
+        print(f"[journeyman] Written: {out_path}", file=sys.stderr)
         if attempt > 0:
-            print(f"[foreman] Succeeded on attempt {attempt + 1}", file=sys.stderr)
+            print(f"[journeyman] Succeeded on attempt {attempt + 1}", file=sys.stderr)
 
         result_data["file"] = str(out_path)
         result_data["attempts"] = attempt + 1
@@ -810,7 +810,7 @@ def run_worker(args: argparse.Namespace) -> int:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
-        prog="foreman worker",
+        prog="journeyman worker",
         description="Send a one-file spec to a local or economical model and write the output.",
     )
     ap.add_argument(

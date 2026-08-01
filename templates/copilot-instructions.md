@@ -1,32 +1,32 @@
 <!--
-foreman — GitHub Copilot integration
+journeyman — GitHub Copilot integration
 
 Copy this file to: .github/copilot-instructions.md
 -->
 
-# foreman — economical worker model
+# journeyman — economical worker model
 
-Use the `foreman` CLI to offload implementation-heavy coding tasks (writing a
+Use the `journeyman` CLI to offload implementation-heavy coding tasks (writing a
 file, applying a patch, implementing a known spec) to a local or economical model.
-You write the spec and review the output; foreman handles model routing and
+You write the spec and review the output; journeyman handles model routing and
 validation.
 
 ## When to use
 
-Use foreman when the task is execution-focused and the correct output is
+Use journeyman when the task is execution-focused and the correct output is
 well-defined:
 - Writing or rewriting a source file from a known spec
 - Implementing a function or module with explicit signatures
 - Applying a well-scoped change or bug fix
 
-Do NOT use foreman for design decisions, exploratory work, or tasks where the
+Do NOT use journeyman for design decisions, exploratory work, or tasks where the
 correct implementation is uncertain.
 
 ## Invocation
 
 ```bash
 # Pipe spec directly (preferred — no temp files needed):
-foreman worker --task - --out <output-file> [--expect '<symbol>'] <<'SPEC'
+journeyman worker --task - --out <output-file> [--expect '<symbol>'] <<'SPEC'
 # Task: <description>
 ## Output file
 <path>
@@ -49,7 +49,7 @@ SPEC
 
 - **0**: File written and validated — review the output against the spec
 - **1**: No code block — tighten the spec and re-run
-- **2**: Config/backend error — run `foreman setup --list`; do NOT retry
+- **2**: Config/backend error — run `journeyman setup --list`; do NOT retry
 - **3**: Validation failed — fix the file directly
 - **4**: Stream interrupted — re-run
 - **5**: Expected pattern missing — tighten `--expect` / signatures and re-run
@@ -69,6 +69,6 @@ and any direct fixes you made.
 ## Setup
 
 ```bash
-foreman setup --list
-foreman setup --prefer-remote groq
+journeyman setup --list
+journeyman setup --prefer-remote groq
 ```

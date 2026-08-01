@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "foreman-cli"
+name = "journeyman-cli"
 version = "1.1.0"
 description = "Route implementation tasks to a local or economical model"
 readme = "README.md"
@@ -21,7 +21,7 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-foreman = "foreman.main:main"
+journeyman = "journeyman.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/foreman"]
+packages = ["src/journeyman"]

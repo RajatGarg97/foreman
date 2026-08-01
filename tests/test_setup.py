@@ -1,4 +1,4 @@
-"""Tests for src/foreman/setup.py and src/foreman/backend_util.py config helpers.
+"""Tests for src/journeyman/setup.py and src/journeyman/backend_util.py config helpers.
 
 Run with:  python3 -m unittest tests/test_setup.py -v
 """
@@ -15,8 +15,8 @@ from unittest.mock import patch
 REPO_ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from foreman import backend_util as bu
-from foreman import setup
+from journeyman import backend_util as bu
+from journeyman import setup
 
 
 # ---------------------------------------------------------------------------

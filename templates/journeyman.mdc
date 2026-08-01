@@ -1,13 +1,13 @@
 ---
-description: Offload implementation-heavy coding to foreman (local or economical worker model)
+description: Offload implementation-heavy coding to journeyman (local or economical worker model)
 alwaysApply: true
 ---
 
-# foreman — economical worker model
+# journeyman — economical worker model
 
-Use the `foreman` CLI to offload implementation-heavy tasks (writing a complete
+Use the `journeyman` CLI to offload implementation-heavy tasks (writing a complete
 file from a spec, applying a known patch, fixing a scoped bug) to a local or
-economical model. You write the spec and review the result; foreman handles model
+economical model. You write the spec and review the result; journeyman handles model
 selection and syntax validation.
 
 ## Trigger conditions
@@ -16,7 +16,7 @@ selection and syntax validation.
 - A diff or patch is well-understood and can be expressed as a numbered spec
 - Debugging a specific issue with a clear fix direction
 
-## Do NOT use foreman
+## Do NOT use journeyman
 
 - For architecture or design decisions
 - For exploratory or uncertain tasks
@@ -26,7 +26,7 @@ selection and syntax validation.
 
 ```bash
 # Pipe spec directly (no temp files):
-foreman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
+journeyman worker --task - --out <output-file> --expect '<symbol>' <<'SPEC'
 # Task: <one sentence>
 ## Output file
 <relative path from project root>
@@ -57,7 +57,7 @@ If review fails: add `## Corrections` to spec, re-run once. If still fails, fix 
 
 - `0` → success, review output
 - `1` → tighten spec, re-run
-- `2` → run `foreman setup --list`, do NOT retry
+- `2` → run `journeyman setup --list`, do NOT retry
 - `3` → fix file directly
 - `4` → re-run
 - `5` → expected pattern missing; tighten `--expect`, re-run
