@@ -3,12 +3,6 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
-  push:
-    tags:
-      - 'v*'
-  pull_request:
-    branches:
-      - main
 
 jobs:
   security-and-tests:
@@ -48,8 +42,6 @@ jobs:
   build-n-publish:
     name: Build and publish Python 🐍 distribution 📦 to PyPI
     needs: security-and-tests
-    # Only publish on tag pushes or release triggers, not on standard pull requests
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       # Required for Trusted Publishing (OIDC) to PyPI
