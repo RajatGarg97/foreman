@@ -34,11 +34,11 @@ mkdir -p "$BIN_DIR"
 # Uninstall
 # ---------------------------------------------------------------------------
 if [[ "$mode" == "uninstall" ]]; then
+    echo "Uninstalling foreman-cli..."
+    python3 -m pip uninstall -y foreman-cli || true
     if [ -e "$BIN_LINK" ] || [ -L "$BIN_LINK" ]; then
         rm -f "$BIN_LINK"
         echo "Removed $BIN_LINK"
-    else
-        echo "Nothing to remove at $BIN_LINK"
     fi
     if [ -d "$SHARE_DIR" ]; then
         rm -rf "$SHARE_DIR"
@@ -54,33 +54,39 @@ if [[ "$mode" == "uninstall" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Link mode (default): symlink the wrapper in-place
+# Python environment check
 # ---------------------------------------------------------------------------
-if [[ "$mode" == "link" ]]; then
-    if [ -L "$BIN_LINK" ] || [ -e "$BIN_LINK" ]; then
-        rm -f "$BIN_LINK"
-    fi
-    ln -s "$SKILL_DIR/foreman.sh" "$BIN_LINK"
-    chmod +x "$SKILL_DIR/foreman.sh"
-    echo "Linked: $BIN_LINK → $SKILL_DIR/foreman.sh"
+PYTHON="${PYTHON:-python3}"
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+    echo "[foreman] python3 not found. Install Python 3.7+ and retry." >&2
+    exit 2
 fi
 
 # ---------------------------------------------------------------------------
-# Copy mode: copy entire skill directory to ~/.local/share/foreman
+# Link mode (default): install in editable mode via pip
+# ---------------------------------------------------------------------------
+if [[ "$mode" == "link" ]]; then
+    echo "Installing foreman-cli in editable mode..."
+    "$PYTHON" -m pip install --user -e "$SKILL_DIR"
+fi
+
+# ---------------------------------------------------------------------------
+# Copy mode: copy entire skill directory to ~/.local/share/foreman, then install
 # ---------------------------------------------------------------------------
 if [[ "$mode" == "copy" ]]; then
     if [ -d "$SHARE_DIR" ]; then
         rm -rf "$SHARE_DIR"
     fi
-    cp -r "$SKILL_DIR" "$SHARE_DIR"
-    chmod +x "$SHARE_DIR/foreman.sh"
+    mkdir -p "$SHARE_DIR"
+    cp -r "$SKILL_DIR/src" "$SHARE_DIR/src"
+    cp "$SKILL_DIR/pyproject.toml" "$SHARE_DIR/"
+    cp "$SKILL_DIR/README.md" "$SHARE_DIR/"
+    cp "$SKILL_DIR/SKILL.md" "$SHARE_DIR/"
+    cp -r "$SKILL_DIR/references" "$SHARE_DIR/references"
 
-    if [ -L "$BIN_LINK" ] || [ -e "$BIN_LINK" ]; then
-        rm -f "$BIN_LINK"
-    fi
-    ln -s "$SHARE_DIR/foreman.sh" "$BIN_LINK"
+    echo "Installing foreman-cli..."
+    "$PYTHON" -m pip install --user "$SHARE_DIR"
     echo "Installed to $SHARE_DIR"
-    echo "Linked: $BIN_LINK → $SHARE_DIR/foreman.sh"
 fi
 
 # ---------------------------------------------------------------------------
@@ -92,7 +98,7 @@ _install_claude_skill() {
     # Symlink SKILL.md and references/ so Claude Code can discover the skill.
     ln -sf "$source_dir/SKILL.md"   "$CLAUDE_SKILL_DIR/SKILL.md"
     ln -sf "$source_dir/references" "$CLAUDE_SKILL_DIR/references"
-    ln -sf "$source_dir/scripts"    "$CLAUDE_SKILL_DIR/scripts"
+    ln -sf "$source_dir/src/foreman" "$CLAUDE_SKILL_DIR/scripts"
     echo "Claude Code skill registered: $CLAUDE_SKILL_DIR"
 }
 
